@@ -103,7 +103,6 @@ export function createBuildingStages(scene){
  for(const x of [-9,-3,2,6,9])box(architecture,x,.12,-6.68,.09,.22,.08,M.oak);
  for(const x of [-2.7,2.4,6.4]){box(architecture,x,1.05,0,.85,2.1,.08,M.oak);box(architecture,x,1.05,.05,.68,1.92,.025,M.white);cyl(architecture,x+.28,1.05,.1,.045,.08,M.steel,12);}
  cabinet(architecture,-3.9,3.0,1.3);cabinet(architecture,-2.3,3.0,1.3);
- label(architecture,-6.4,2.5,6.55,'ДЕТСКАЯ ЗОНА');label(architecture,-6.2,2.5,-6.55,'РЕСТОРАН');label(architecture,-.2,2.5,-6.55,'БОУЛИНГ');label(architecture,4.2,2.5,-6.55,'БИЛЬЯРД');label(architecture,5,2.5,6.55,'БАССЕЙН / ФИТНЕС');label(architecture,5,2.5,2.8,'КИБЕРКЛУБ');
  // Ventilation trunks, branches, terminals and air handling unit.
  ductRun(ventilation,[[-8,2.75,-1],[-4,2.75,-1],[0,2.75,-1],[4,2.75,-1],[8,2.75,-1]],.62,.42,M.duct);
  for(const [x,z] of [[-7,-5.4],[-4,4.8],[0,-5.5],[3,4.8],[7,5.2]]){ductRun(ventilation,[[x,2.48,-1],[x,2.48,z]],.34,.26,M.duct2);box(ventilation,x,2.3,z,.72,.07,.48,M.white);}
