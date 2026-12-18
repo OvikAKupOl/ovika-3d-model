@@ -12,10 +12,10 @@ const scrollHint=document.querySelector('#scroll-hint');
 const status=document.querySelector('#asset-status');
 
 const stages=[
- {label:'АРХИТЕКТУРА',title:'Пространство для жизни и бизнеса',description:'Исходная BIM-модель здания DigitalHub. Геометрия загружается из архитектурной IFC-модели.'},
- {label:'ВЕНТИЛЯЦИЯ',title:'Воздух, которым легко дышать',description:'Подключается отдельная BIM-модель вентиляции: реальные трассы и оборудование из инженерного раздела.'},
- {label:'ОТОПЛЕНИЕ',title:'Точный тепловой баланс',description:'Добавляется отдельная модель отопления, совмещённая с архитектурой по координатам исходного проекта.'},
- {label:'ИНЖЕНЕРНЫЕ СЕТИ',title:'Инженерия внутри архитектуры',description:'Показываются дополнительные инженерные коммуникации из исходного BIM-комплекта.'},
+ {label:'АРХИТЕКТУРА',title:'Пространство для жизни и бизнеса',description:'Архитектурная BIM-основа. На следующих этапах инженерные разделы будут выделены контрастными цветами.'},
+ {label:'ВЕНТИЛЯЦИЯ',title:'Воздух, которым легко дышать',description:'Вентиляционные трассы и оборудование выделяются ярким бирюзовым цветом.'},
+ {label:'ОТОПЛЕНИЕ',title:'Точный тепловой баланс',description:'Система отопления выделяется тёплым оранжевым цветом поверх архитектуры.'},
+ {label:'ИНЖЕНЕРНЫЕ СЕТИ',title:'Инженерия внутри архитектуры',description:'Инженерные коммуникации выделяются синим цветом и совмещаются с остальными разделами.'},
  {label:'КОМПЛЕКСНАЯ СИСТЕМА',title:'Все разделы проекта вместе',description:'Архитектура и инженерные разделы собраны в единую координированную сцену.'},
  {label:'ГОТОВЫЙ ОБЪЕКТ',title:'Инженерия как единая система',description:'Финальный вид объекта с совмещёнными архитектурной и инженерными BIM-моделями.'}
 ];
@@ -90,9 +90,12 @@ animate();
   const bounds=building.getBounds();
   const center=bounds.center;
   const maxDim=Math.max(bounds.size.x,bounds.size.y,bounds.size.z);
-  const distance=maxDim*1.65;
-  camera.position.set(center.x+distance*.78,center.y+distance*.48,center.z+distance);
-  camera.lookAt(center);
+  const distance=maxDim*1.08;
+  camera.position.set(center.x+distance*.78,center.y+distance*.42,center.z+distance);
+  const framingTarget=center.clone();
+  framingTarget.x-=maxDim*.12;
+  camera.lookAt(framingTarget);
+  camera.fov=34;
   camera.near=Math.max(.1,maxDim/1000);
   camera.far=maxDim*20;
   camera.updateProjectionMatrix();
