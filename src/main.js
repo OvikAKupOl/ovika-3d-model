@@ -1,3 +1,4 @@
+import './style.css';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
@@ -108,11 +109,11 @@ function loadStage(stage) {
       modelRoot.add(object);
       loaded.set(stage.id, object);
       showStage(activeIndex);
-      status.textContent = '3D-ЭТАП ЗАГРУЖЕН';
+      status.textContent = 'ЭТАП ЗАГРУЖЕН';
     },
     undefined,
     () => {
-      status.textContent = 'ОЖИДАЕТСЯ 3D-МОДЕЛЬ: ' + stage.label;
+      status.textContent = 'НЕТ ФАЙЛА СЦЕНЫ: ' + stage.file;
     }
   );
 }
