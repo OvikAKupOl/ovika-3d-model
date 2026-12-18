@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#10191c" />
+    <meta name="description" content="OVIKA — инженерия в основе комфорта." />
+    <title>OVIKA — инженерная система здания</title>
+  </head>
+  <body>
+    <main id="ovika-experience">
+      <div class="scene-shell">
+        <canvas id="model-canvas" aria-label="Интерактивная 3D-модель здания OVIKA"></canvas>
+        <div class="scene-vignette"></div>
+        <header class="brand">
+          <span class="brand-mark"><i></i><i></i></span>
+          <span class="brand-name">OVIKA</span>
+          <span class="brand-tagline">ОСНОВА КОМФОРТА</span>
+        </header>
+        <div class="stage-copy" aria-live="polite">
+          <p class="eyebrow" id="stage-number">01 / АРХИТЕКТУРА</p>
+          <h1 id="stage-title">Пространство для жизни и бизнеса</h1>
+          <p id="stage-description">Архитектура многофункционального комплекса — основа инженерного проекта.</p>
+        </div>
+        <div class="stage-progress" id="stage-progress" aria-label="Этапы проекта">
+          <span class="progress-track"><i id="progress-fill"></i></span>
+          <span id="stage-counter">01 — 06</span>
+        </div>
+        <div class="scroll-hint" id="scroll-hint">ПРОКРУТИТЕ, ЧТОБЫ УВИДЕТЬ ИНЖЕНЕРИЮ <span>↓</span></div>
+        <div class="asset-status" id="asset-status">ПОДГОТОВКА 3D-СЦЕНЫ</div>
+      </div>
+      <div class="scroll-rail" aria-hidden="true"></div>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
