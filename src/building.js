@@ -107,7 +107,8 @@ export function createBuildingStages(scene) {
   const levels=[
     {y:0,label:'01  /  ОБЩЕСТВЕННЫЕ ПРОСТРАНСТВА'},
     {y:4.15,label:'02  /  РАЗВЛЕЧЕНИЯ И ДОСУГ'},
-    {y:8.3,label:'03  /  РЕСТОРАН И ДЕЛОВЫЕ ЗОНЫ'}
+    {y:8.3,label:'03  /  РЕСТОРАН И ДЕЛОВЫЕ ЗОНЫ'},
+    {y:12.45,label:'04  /  СПОРТ, КИНО И ОТДЫХ'}
   ];
   const floors=[];
   for(const l of levels) floors.push(floorShell(architecture,l.y,l.label));
@@ -164,16 +165,44 @@ export function createBuildingStages(scene) {
   roomLabel(g2,-5,10.75,5.55,'РЕСТОРАН');
   roomLabel(g2,4.5,10.75,5.55,'КИБЕРКЛУБ');
 
-  // Stair and lift cores connect the plates.
+  // Fourth floor: fitness studio, pool, cinema lounge and offices.
+  const g3=floors[3];
+  // Fitness studio with equipment
+  box(g3,-5.3,12.68,-2.1,5.8,.08,6.0,M.carpet);
+  for(let i=0;i<4;i++){
+    const x=-7.2+i*1.25;
+    box(g3,x,13.18,-3.4,.72,.12,.42,M.black);
+    cylinder(g3,x,13.02,-3.4,.055,.55,M.steel,12);
+    cylinder(g3,x-.34,13.3,-3.4,.19,.09,M.steel,16);
+    cylinder(g3,x+.34,13.3,-3.4,.19,.09,M.steel,16);
+  }
+  // Indoor pool with coping, water and steps
+  box(g3,1.8,12.72,-2.0,6.0,.22,4.6,M.white);
+  box(g3,1.8,12.85,-2.0,5.55,.08,4.15,M.blue);
+  for(let i=0;i<5;i++) box(g3,-1.3+i*.25,12.92,-2.0,.12,.06,4.0,M.white);
+  // Cinema lounge seating in rows
+  for(let row=0;row<3;row++) for(let seat=0;seat<5;seat++){
+    const x=2.2+seat*1.15,z=1.0+row*1.35;
+    box(g3,x,13.0,z,.82,.42,.78,M.red);
+    box(g3,x,13.35,z-.28,.82,.55,.18,M.red);
+    box(g3,x,13.24,z+.32,.72,.08,.42,M.black);
+  }
+  box(g3,4.5,13.1,5.1,6.2,1.5,.12,M.black);
+  box(g3,4.5,13.1,5.02,5.6,1.05,.025,M.blue,false);
+  roomLabel(g3,-5.1,14.7,5.55,'ФИТНЕС'); 
+  roomLabel(g3,1.6,14.7,5.55,'БАССЕЙН');
+  roomLabel(g3,5.2,14.7,5.55,'КИНОЗАЛ');
+
+  // Stair and lift cores connect all four plates.
   for(const x of [-7.2,7.2]){
-    box(architecture,x,6.0,-4.4,1.2,12.1,1.6,M.concrete);
-    for(let n=0;n<18;n++){
+    box(architecture,x,8.0,-4.4,1.2,16.2,1.6,M.concrete);
+    for(let n=0;n<25;n++){
       box(architecture,x,0.28+n*.65,-3.8+n*.035,.95,.12,.85,M.white);
     }
   }
 
   // Ventilation: main trunks and branches on each level, visible over the cutaway.
-  for(const y of [3.05,7.2,11.35]){
+  for(const y of [3.05,7.2,11.35,15.5]){
     ductRun(ventilation,[[-7.5,y,1.2],[-4,y,1.2],[0,y,1.2],[4,y,1.2],[7.5,y,1.2]],.55,.42);
     for(const x of [-6,-3,0,3,6]){
       ductRun(ventilation,[[x,y,1.2],[x,y,-2.5]],.28,.22,M.ductDark);
@@ -181,7 +210,7 @@ export function createBuildingStages(scene) {
     }
   }
   // central AHU units
-  for(const y of [1.2,5.35,9.5]){
+  for(const y of [1.2,5.35,9.5,13.65]){
     box(ventilation,-8.0,y,1.2,1.25,1.15,1.2,M.steel);
     for(let i=0;i<5;i++) box(ventilation,-8.64+i*.25,y,1.82,.08,.72,.035,M.duct);
   }
@@ -189,7 +218,7 @@ export function createBuildingStages(scene) {
   // Heating loops and risers, warm-toned pipework.
   for(const x of [-7.6,-2.5,2.5,7.6]){
     beam(heating,[x,.4,-4.8],[x,11.7,-4.8],.075,M.pipeHot);
-    for(const y of [1.0,5.15,9.3]){
+    for(const y of [1.0,5.15,9.3,13.45]){
       beam(heating,[x,y,-4.8],[x+1.8,y,-4.8],.055,M.pipeHot);
       for(let j=0;j<4;j++) beam(heating,[x+.25+j*.4,y,-4.8],[x+.25+j*.4,y,-3.9],.028,M.pipeHot,8);
     }
@@ -206,7 +235,7 @@ export function createBuildingStages(scene) {
   }
 
   // Automation: control cabinets, sensors and fine cable trays.
-  for(const y of [1.0,5.15,9.3]){
+  for(const y of [1.0,5.15,9.3,13.45]){
     box(automation,8.05,y,-4.0,.75,1.35,.42,M.black);
     box(automation,8.05,y+.1,-3.77,.5,.75,.035,M.blue,false);
     for(let i=0;i<8;i++){
@@ -218,10 +247,10 @@ export function createBuildingStages(scene) {
   }
 
   // Final architectural envelope is revealed only at the final stage.
-  box(facade,0,6.05,-6.12,18.3,12.2,.18,M.darkGlass);
-  for(let x=-8.7;x<=8.8;x+=2.9) box(facade,x,6.05,-6.25,.07,12.2,.12,M.steel);
-  box(facade,0,12.25,0,18.3,.25,12.4,M.slab);
-  for(let x=-8;x<=8;x+=2) box(facade,x,12.4,0,.07,.12,12,M.steel);
+  box(facade,0,8.12,-6.12,18.3,16.35,.18,M.darkGlass);
+  for(let x=-8.7;x<=8.8;x+=2.9) box(facade,x,8.12,-6.25,.07,16.35,.12,M.steel);
+  box(facade,0,16.45,0,18.3,.25,12.4,M.slab);
+  for(let x=-8;x<=8;x+=2) box(facade,x,16.6,0,.07,.12,12,M.steel);
 
   // Shadow plinth and restrained architectural site base.
   box(architecture,0,-.28,0,20,.24,14,M.black);
@@ -240,8 +269,7 @@ export function createBuildingStages(scene) {
     automation.visible=i>=4;
     facade.visible=i>=5;
     // Keep the exploded stack and all room fitout readable at every step.
-    const spread=i===5?1:1.0;
-    floors.forEach((f,n)=>{ f.position.y=(n-1)*0.0*spread; });
+    floors.forEach((f)=>{ f.position.y=0; });
   }
   setStage(0);
   return {root, setStage, groups};
