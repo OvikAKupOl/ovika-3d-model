@@ -78,7 +78,7 @@ export async function createIfcBuilding(scene, onStatus=()=>{}) {
     const response=await fetch(SOURCE+file,{mode:'cors',cache:'force-cache'});
     if(!response.ok) throw new Error('IFC '+file+': HTTP '+response.status);
     const bytes=new Uint8Array(await response.arrayBuffer());
-    const modelID=await api.OpenModel(bytes,{COORDINATE_TO_ORIGIN:true});
+    const modelID=await api.OpenModel(bytes,{COORDINATE_TO_ORIGIN:false});
     const group=readIfcModel(api,modelID);
     api.CloseModel(modelID);
     if(key==='architecture'){
@@ -90,11 +90,6 @@ export async function createIfcBuilding(scene, onStatus=()=>{}) {
       transform={scale,center,minY:bounds.min.y};
       root.scale.setScalar(scale);
       root.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
-    }
-    if(transform && key!=='architecture'){
-      // Discipline IFC files share the source project's coordinate system.
-      group.scale.setScalar(transform.scale);
-      group.position.set(-transform.center.x*transform.scale,-transform.minY*transform.scale,-transform.center.z*transform.scale);
     }
     root.add(group);
     disciplines[key]=group;
