@@ -80,8 +80,8 @@ try{
  building=createBuildingStages(scene);
  const bounds=new THREE.Box3().setFromObject(building.root);
  const center=bounds.getCenter(new THREE.Vector3());
- camera.position.set(center.x+26,center.y+24,center.z+29);
- camera.lookAt(center.x-3.2,center.y-.5,center.z);
+ camera.position.set(center.x+18,center.y+15,center.z+20);
+ camera.lookAt(center.x,center.y+1.05,center.z);
  camera.near=.1;camera.far=300;camera.updateProjectionMatrix();
  showStage(0);
  onScroll();
