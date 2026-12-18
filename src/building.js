@@ -45,7 +45,7 @@ function cabinet(p,x,z,w=1.2){box(p,x,.65,z,w,1.3,.48,M.wood);box(p,x,.66,z+.25,
 function rug(p,x,z,w,d,color=M.carpet){box(p,x,.045,z,w,.035,d,color,false);}
 function frame(p,x,y,z,w,h){box(p,x,y,z,.055,h,.06,M.wood);box(p,x,y,z+.04,w,.055,.05,M.wood);box(p,x,y+h/2,z+.045,w-.1,h-.1,.025,M.white,false);}
 function roundTable(p,x,z){cyl(p,x,.78,z,.48,.08,M.oak,32);cyl(p,x,.42,z,.055,.65,M.steel,16);for(let i=0;i<3;i++){const a=i*Math.PI*2/3;chair(p,x+Math.cos(a)*.78,z+Math.sin(a)*.78);}}
-\nfunction ductRun(p,pts,w=.42,h=.32,m=M.duct){for(let i=0;i<pts.length-1;i++){const a=new THREE.Vector3(...pts[i]),b=new THREE.Vector3(...pts[i+1]),v=b.clone().sub(a);const o=new THREE.Mesh(new THREE.BoxGeometry(w,v.length(),h),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());o.castShadow=true;p.add(o);}}
+function ductRun(p,pts,w=.42,h=.32,m=M.duct){for(let i=0;i<pts.length-1;i++){const a=new THREE.Vector3(...pts[i]),b=new THREE.Vector3(...pts[i+1]),v=b.clone().sub(a);const o=new THREE.Mesh(new THREE.BoxGeometry(w,v.length(),h),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());o.castShadow=true;p.add(o);}}
 export function createBuildingStages(scene){
  const root=new THREE.Group();scene.add(root);
  const architecture=new THREE.Group(),ventilation=new THREE.Group(),heating=new THREE.Group(),cooling=new THREE.Group(),automation=new THREE.Group(),facade=new THREE.Group();root.add(architecture,ventilation,heating,cooling,automation,facade);
