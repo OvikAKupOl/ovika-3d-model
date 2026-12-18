@@ -1,134 +1,89 @@
 import './style.css';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { createBuildingStages } from './building.js';
 
 const canvas = document.querySelector('#model-canvas');
-const status = document.querySelector('#asset-status');
 const stageNumber = document.querySelector('#stage-number');
 const stageTitle = document.querySelector('#stage-title');
 const stageDescription = document.querySelector('#stage-description');
 const stageCounter = document.querySelector('#stage-counter');
 const progressFill = document.querySelector('#progress-fill');
 const scrollHint = document.querySelector('#scroll-hint');
+const status = document.querySelector('#asset-status');
 
 const stages = [
-  { id: 'architecture', label: 'АРХИТЕКТУРА', title: 'Пространство для жизни и бизнеса', description: 'Архитектура многофункционального комплекса — основа инженерного проекта.', file: '/models/stages/01-architecture.glb' },
-  { id: 'ventilation', label: 'ВЕНТИЛЯЦИЯ', title: 'Воздух, которым легко дышать', description: 'Воздуховоды, вентиляционные установки и распределение воздуха по помещениям.', file: '/models/stages/02-ventilation.glb' },
-  { id: 'heating', label: 'ОТОПЛЕНИЕ', title: 'Точный тепловой баланс', description: 'Тепловые магистрали и оборудование формируют комфортный микроклимат.', file: '/models/stages/03-heating.glb' },
-  { id: 'cooling', label: 'КОНДИЦИОНИРОВАНИЕ', title: 'Комфорт в каждом помещении', description: 'Система охлаждения интегрируется в архитектуру и другие инженерные сети.', file: '/models/stages/04-cooling.glb' },
-  { id: 'automation', label: 'АВТОМАТИЗАЦИЯ', title: 'Все системы работают согласованно', description: 'Автоматика объединяет инженерное оборудование в единую управляемую систему.', file: '/models/stages/05-automation.glb' },
-  { id: 'complete', label: 'ГОТОВЫЙ ОБЪЕКТ', title: 'Инженерия, которую не видно. Комфорт, который ощущается.', description: 'Завершённый объект — архитектура и инженерные системы как единое целое.', file: '/models/stages/06-complete.glb' }
+  { label:'АРХИТЕКТУРА', title:'Пространство для жизни и бизнеса', description:'Три уровня многофункционального комплекса. Открытая архитектура позволяет рассмотреть назначение помещений и их наполнение.' },
+  { label:'ВЕНТИЛЯЦИЯ', title:'Воздух, которым легко дышать', description:'Магистральные воздуховоды, ответвления и распределение воздуха по зонам здания.' },
+  { label:'ОТОПЛЕНИЕ', title:'Точный тепловой баланс', description:'Тепловые стояки и распределительные контуры интегрированы в конструкцию комплекса.' },
+  { label:'КОНДИЦИОНИРОВАНИЕ', title:'Комфорт в каждом помещении', description:'Контуры охлаждения и внутренние блоки работают совместно с вентиляцией.' },
+  { label:'АВТОМАТИЗАЦИЯ', title:'Все системы работают согласованно', description:'Шкафы управления, датчики и кабельные трассы объединяют инженерное оборудование.' },
+  { label:'ГОТОВЫЙ ОБЪЕКТ', title:'Инженерия как единая система', description:'Финальный архитектурный образ здания с собранным фасадом и интегрированными инженерными системами.' }
 ];
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#10191c');
-scene.fog = new THREE.Fog('#10191c', 24, 58);
+scene.fog = new THREE.Fog('#10191c', 35, 75);
+const camera = new THREE.PerspectiveCamera(32, 1, .1, 150);
+camera.position.set(20, 15, 25);
+camera.lookAt(0, 5.6, 0);
 
-const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 180);
-camera.position.set(13, 10, 19);
-camera.lookAt(0, 3.2, 0);
-
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+const renderer = new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 1.12;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-scene.add(new THREE.HemisphereLight(0xdce9e8, 0x243033, 2.0));
-const key = new THREE.DirectionalLight(0xfff1dc, 3.2);
-key.position.set(10, 18, 12);
-key.castShadow = true;
+scene.add(new THREE.HemisphereLight(0xe4efec,0x263336,2.1));
+const key = new THREE.DirectionalLight(0xffe6c8,3.0);
+key.position.set(14,24,16); key.castShadow=true; key.shadow.mapSize.set(2048,2048);
+key.shadow.camera.left=-22; key.shadow.camera.right=22; key.shadow.camera.top=22; key.shadow.camera.bottom=-22;
 scene.add(key);
-const rim = new THREE.DirectionalLight(0x75b9c8, 1.7);
-rim.position.set(-12, 8, -10);
-scene.add(rim);
+const fill = new THREE.DirectionalLight(0x82b9c9,1.8);
+fill.position.set(-18,10,-12); scene.add(fill);
+const rim = new THREE.PointLight(0xe49a60,65,35);
+rim.position.set(0,14,9); scene.add(rim);
 
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(200, 200),
-  new THREE.MeshStandardMaterial({ color: '#182427', roughness: 0.92, metalness: 0.05 })
-);
-ground.rotation.x = -Math.PI / 2;
-ground.position.y = -0.06;
-ground.receiveShadow = true;
-scene.add(ground);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:'#172326',roughness:.94}));
+ground.rotation.x=-Math.PI/2; ground.position.y=-.48; ground.receiveShadow=true; scene.add(ground);
 
-const modelRoot = new THREE.Group();
-scene.add(modelRoot);
-const loader = new GLTFLoader();
-const loaded = new Map();
-let activeIndex = 0;
-let targetProgress = 0;
+const building = createBuildingStages(scene);
+status.textContent = 'КОНЦЕПТУАЛЬНАЯ 3D-СЦЕНА';
 
-function resize() {
-  const { clientWidth, clientHeight } = canvas.parentElement;
-  camera.aspect = clientWidth / Math.max(clientHeight, 1);
+function resize(){
+  const host=canvas.parentElement;
+  camera.aspect=host.clientWidth/Math.max(host.clientHeight,1);
   camera.updateProjectionMatrix();
-  renderer.setSize(clientWidth, clientHeight, false);
+  renderer.setSize(host.clientWidth,host.clientHeight,false);
 }
 new ResizeObserver(resize).observe(canvas.parentElement);
 resize();
 
-function showStage(index) {
-  activeIndex = Math.max(0, Math.min(stages.length - 1, index));
-  const stage = stages[activeIndex];
-  stageNumber.textContent = String(activeIndex + 1).padStart(2, '0') + ' / ' + stage.label;
-  stageTitle.textContent = stage.title;
-  stageDescription.textContent = stage.description;
-  stageCounter.textContent = String(activeIndex + 1).padStart(2, '0') + ' — 06';
-  progressFill.style.transform = `scaleX(${(activeIndex + 1) / stages.length})`;
-  scrollHint.style.opacity = activeIndex === stages.length - 1 ? '0' : '1';
-  for (const [key, object] of loaded) object.visible = key === stage.id;
-  if (!loaded.has(stage.id)) loadStage(stage);
+let active=-1;
+function showStage(i){
+  i=Math.max(0,Math.min(stages.length-1,i));
+  if(i===active)return;
+  active=i;
+  building.setStage(i);
+  const s=stages[i];
+  stageNumber.textContent=String(i+1).padStart(2,'0')+' / '+s.label;
+  stageTitle.textContent=s.title;
+  stageDescription.textContent=s.description;
+  stageCounter.textContent=String(i+1).padStart(2,'0')+' — 06';
+  progressFill.style.transform='scaleX('+((i+1)/6)+')';
+  scrollHint.style.opacity=i===5?'0':'1';
 }
-
-function loadStage(stage) {
-  if (loaded.has(stage.id)) return;
-  status.textContent = 'ЗАГРУЗКА: ' + stage.label;
-  loader.load(
-    stage.file,
-    (gltf) => {
-      const object = gltf.scene;
-      object.traverse((node) => {
-        if (node.isMesh) {
-          node.castShadow = true;
-          node.receiveShadow = true;
-          if (node.material) {
-            node.material.side = THREE.DoubleSide;
-            node.material.needsUpdate = true;
-          }
-        }
-      });
-      const bounds = new THREE.Box3().setFromObject(object);
-      const size = bounds.getSize(new THREE.Vector3());
-      const center = bounds.getCenter(new THREE.Vector3());
-      const maxDim = Math.max(size.x, size.y, size.z);
-      if (maxDim > 0) object.scale.setScalar(14 / maxDim);
-      object.position.sub(center.multiplyScalar(object.scale.x));
-      modelRoot.add(object);
-      loaded.set(stage.id, object);
-      showStage(activeIndex);
-      status.textContent = 'ЭТАП ЗАГРУЖЕН';
-    },
-    undefined,
-    () => {
-      status.textContent = 'НЕТ ФАЙЛА СЦЕНЫ: ' + stage.file;
-    }
-  );
+function onScroll(){
+  const max=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
+  const p=Math.min(.999,Math.max(0,window.scrollY/max));
+  showStage(Math.floor(p*6));
 }
-
-function updateFromScroll() {
-  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-  const p = window.scrollY / maxScroll;
-  const next = Math.min(stages.length - 1, Math.floor(p * stages.length));
-  if (next !== activeIndex) showStage(next);
-}
-window.addEventListener('scroll', updateFromScroll, { passive: true });
-
-function animate() {
-  requestAnimationFrame(animate);
-  renderer.render(scene, camera);
-}
+window.addEventListener('scroll',onScroll,{passive:true});
 showStage(0);
+
+function animate(){
+  requestAnimationFrame(animate);
+  renderer.render(scene,camera);
+}
 animate();
