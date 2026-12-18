@@ -33,7 +33,7 @@ function geometryFromIfc(api, modelID, placed) {
   return geo;
 }
 
-function readIfcModel(api, modelID) {
+function readIfcModel(api, modelID, discipline) {
   const buckets = new Map();
   api.StreamAllMeshes(modelID, flat => {
     const items=flat.geometries;
@@ -51,10 +51,22 @@ function readIfcModel(api, modelID) {
     const merged=BufferGeometryUtils.mergeGeometries(valid,false);
     if(!merged) continue;
     merged.computeBoundingSphere();
+    const layerColors = {
+      ventilation: 0x35c9e8,
+      heating: 0xff9a4a,
+      sanitary: 0x568bff
+    };
+    const layerColor = layerColors[discipline];
     const material=new THREE.MeshStandardMaterial({
-      color:entry.color, roughness:.72, metalness:.08,
-      side:THREE.DoubleSide, transparent:entry.opacity<.98,
-      opacity:entry.opacity, depthWrite:entry.opacity>=.98
+      color: layerColor ?? entry.color,
+      emissive: layerColor ?? 0x000000,
+      emissiveIntensity: layerColor ? 0.24 : 0,
+      roughness: discipline === 'architecture' ? .72 : .48,
+      metalness: discipline === 'architecture' ? .08 : .22,
+      side:THREE.DoubleSide,
+      transparent: discipline === 'architecture' && entry.opacity < .98,
+      opacity: discipline === 'architecture' ? entry.opacity : 1,
+      depthWrite: discipline !== 'architecture' || entry.opacity >= .98
     });
     const mesh=new THREE.Mesh(merged,material);
     mesh.castShadow=true; mesh.receiveShadow=true; group.add(mesh);
@@ -79,7 +91,7 @@ export async function createIfcBuilding(scene, onStatus=()=>{}) {
     if(!response.ok) throw new Error('IFC '+file+': HTTP '+response.status);
     const bytes=new Uint8Array(await response.arrayBuffer());
     const modelID=await api.OpenModel(bytes,{COORDINATE_TO_ORIGIN:false});
-    const group=readIfcModel(api,modelID);
+    const group=readIfcModel(api,modelID,key);
     api.CloseModel(modelID);
     if(key==='architecture'){
       const bounds=new THREE.Box3().setFromObject(group);
