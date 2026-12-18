@@ -1,6 +1,6 @@
 import './style.css';
 import * as THREE from 'three';
-import { createIfcBuilding } from './ifc-model.js';
+import { createBuildingStages } from './building.js';
 
 const canvas=document.querySelector('#model-canvas');
 const stageNumber=document.querySelector('#stage-number');
@@ -12,34 +12,34 @@ const scrollHint=document.querySelector('#scroll-hint');
 const status=document.querySelector('#asset-status');
 
 const stages=[
- {label:'АРХИТЕКТУРА',title:'Пространство для жизни и бизнеса',description:'Архитектурная BIM-основа. На следующих этапах инженерные разделы будут выделены контрастными цветами.'},
- {label:'ВЕНТИЛЯЦИЯ',title:'Воздух, которым легко дышать',description:'Вентиляционные трассы и оборудование выделяются ярким бирюзовым цветом.'},
- {label:'ОТОПЛЕНИЕ',title:'Точный тепловой баланс',description:'Система отопления выделяется тёплым оранжевым цветом поверх архитектуры.'},
- {label:'ИНЖЕНЕРНЫЕ СЕТИ',title:'Инженерия внутри архитектуры',description:'Инженерные коммуникации выделяются синим цветом и совмещаются с остальными разделами.'},
- {label:'КОМПЛЕКСНАЯ СИСТЕМА',title:'Все разделы проекта вместе',description:'Архитектура и инженерные разделы собраны в единую координированную сцену.'},
- {label:'ГОТОВЫЙ ОБЪЕКТ',title:'Инженерия как единая система',description:'Финальный вид объекта с совмещёнными архитектурной и инженерными BIM-моделями.'}
+ {label:'АРХИТЕКТУРА',title:'Пространство, в котором всё продумано',description:'Открытая аксонометрия здания: помещения, мебель, оборудование и архитектурная основа.'},
+ {label:'ВЕНТИЛЯЦИЯ',title:'Свежий воздух в каждом помещении',description:'Появляются магистральные воздуховоды, ответвления, решётки и вентиляционное оборудование.'},
+ {label:'ОТОПЛЕНИЕ',title:'Комфортная температура в каждой зоне',description:'Добавляются стояки и распределительные контуры отопления.'},
+ {label:'КОНДИЦИОНИРОВАНИЕ',title:'Точный климат под контролем',description:'Появляются линии холодоснабжения и внутренние климатические блоки.'},
+ {label:'АВТОМАТИЗАЦИЯ',title:'Интеллектуальное управление зданием',description:'Добавляются шкафы управления, кабельные трассы и датчики.'},
+ {label:'ГОТОВЫЙ ОБЪЕКТ',title:'Архитектура и инженерия — единое целое',description:'Финальная сборка здания с фасадом и всеми инженерными системами.'}
 ];
 
 const scene=new THREE.Scene();
-scene.background=new THREE.Color('#10191c');
-scene.fog=new THREE.Fog('#10191c',45,100);
-const camera=new THREE.PerspectiveCamera(36,1,.1,300);
-camera.position.set(20,15,25);
-camera.lookAt(0,5.5,0);
+scene.background=new THREE.Color('#d9dedb');
+scene.fog=new THREE.Fog('#d9dedb',45,100);
+const camera=new THREE.PerspectiveCamera(32,1,.1,300);
+camera.position.set(25,23,29);
+camera.lookAt(0,5.8,0);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.08;
+renderer.toneMappingExposure=1.15;
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-scene.add(new THREE.HemisphereLight(0xe4efec,0x263336,2.0));
-const key=new THREE.DirectionalLight(0xffe6c8,3.0);
-key.position.set(14,24,16);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);
-const fill=new THREE.DirectionalLight(0x82b9c9,1.8);
-fill.position.set(-18,10,-12);scene.add(fill);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),new THREE.MeshStandardMaterial({color:'#172326',roughness:.94}));
-ground.rotation.x=-Math.PI/2;ground.position.y=-.3;ground.receiveShadow=true;scene.add(ground);
+scene.add(new THREE.HemisphereLight(0xffffff,0x89928d,2.4));
+const key=new THREE.DirectionalLight(0xfff0d9,3.2);
+key.position.set(16,28,18);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);
+const fill=new THREE.DirectionalLight(0xd5e9f2,1.3);
+fill.position.set(-18,14,-12);scene.add(fill);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),new THREE.MeshStandardMaterial({color:'#d9dedb',roughness:.98}));
+ground.rotation.x=-Math.PI/2;ground.position.y=-.42;ground.receiveShadow=true;scene.add(ground);
 
 function resize(){
  const host=canvas.parentElement;
@@ -49,7 +49,7 @@ function resize(){
 }
 new ResizeObserver(resize).observe(canvas.parentElement);resize();
 
-let building=null,active=-1,stageRequest=0;
+let building=null,active=-1;
 function updateCopy(i){
  const s=stages[i];
  stageNumber.textContent=String(i+1).padStart(2,'0')+' / '+s.label;
@@ -59,53 +59,36 @@ function updateCopy(i){
  progressFill.style.transform='scaleX('+((i+1)/6)+')';
  scrollHint.style.opacity=i===5?'0':'1';
 }
-async function showStage(i){
+function showStage(i){
  i=Math.max(0,Math.min(5,i));
  if(i===active)return;
  active=i;updateCopy(i);
- const request=++stageRequest;
- if(!building)return;
- try{
-  status.textContent='ПОДКЛЮЧЕНИЕ BIM: '+stages[i].label;
-  await building.setStage(i);
-  if(request===stageRequest)status.textContent='BIM-СЦЕНА АКТИВНА';
- }catch(error){
-  console.error(error);
-  if(request===stageRequest)status.textContent='ОШИБКА ЗАГРУЗКИ BIM — '+String(error.message||error).slice(0,70);
- }
+ if(building)building.setStage(i);
+ status.textContent='3D-СЦЕНА: '+stages[i].label;
 }
 function onScroll(){
  const max=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
  const p=Math.min(.999,Math.max(0,window.scrollY/max));
- void showStage(Math.floor(p*6));
+ showStage(Math.floor(p*6));
 }
 window.addEventListener('scroll',onScroll,{passive:true});
 function animate(){requestAnimationFrame(animate);renderer.render(scene,camera);}
 animate();
 
-(async()=>{
- try{
-  status.textContent='ЗАГРУЗКА АРХИТЕКТУРНОЙ BIM-МОДЕЛИ';
-  building=await createIfcBuilding(scene,(message)=>{status.textContent=message;});
-  const bounds=building.getBounds();
-  const center=bounds.center;
-  const maxDim=Math.max(bounds.size.x,bounds.size.y,bounds.size.z);
-  const distance=maxDim*1.08;
-  camera.position.set(center.x+distance*.78,center.y+distance*.42,center.z+distance);
-  const framingTarget=center.clone();
-  framingTarget.x-=maxDim*.12;
-  camera.lookAt(framingTarget);
-  camera.fov=34;
-  camera.near=Math.max(.1,maxDim/1000);
-  camera.far=maxDim*20;
-  camera.updateProjectionMatrix();
-  status.textContent='АРХИТЕКТУРНАЯ BIM-МОДЕЛЬ ЗАГРУЖЕНА';
-  await showStage(0);
-  onScroll();
- }catch(error){
-  console.error(error);
-  status.textContent='НЕ УДАЛОСЬ ЗАГРУЗИТЬ BIM: '+String(error.message||error).slice(0,90);
-  stageTitle.textContent='Не удалось загрузить исходную BIM-модель';
-  stageDescription.textContent='Проверяется доступность IFC-файлов и совместимость геометрии. Старая модель сайта не затрагивалась.';
- }
-})();
+try{
+ status.textContent='СБОРКА АРХИТЕКТУРНОЙ 3D-СЦЕНЫ';
+ building=createBuildingStages(scene);
+ const bounds=new THREE.Box3().setFromObject(building.root);
+ const center=bounds.getCenter(new THREE.Vector3());
+ camera.position.set(center.x+26,center.y+24,center.z+29);
+ camera.lookAt(center.x,center.y-.5,center.z);
+ camera.near=.1;camera.far=300;camera.updateProjectionMatrix();
+ showStage(0);
+ onScroll();
+ status.textContent='3D-МОДЕЛЬ ЗАГРУЖЕНА';
+}catch(error){
+ console.error(error);
+ status.textContent='ОШИБКА 3D-СЦЕНЫ: '+String(error.message||error).slice(0,80);
+ stageTitle.textContent='Не удалось построить 3D-модель';
+ stageDescription.textContent='Проверьте поддержку WebGL в браузере.';
+}
