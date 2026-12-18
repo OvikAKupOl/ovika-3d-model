@@ -1,25 +1,31 @@
-# OVIKA — interactive engineering model
+# OVIKA — interactive BIM presentation
 
-Web-based, scroll-driven 3D presentation for the OVIKA engineering company website.
+A scroll-driven Three.js presentation that reads the selected RWTH-E3D DigitalHub Version_2 IFC source models directly in the browser.
 
-## Experience goals
-- A premium architectural cutaway / exploded building presentation.
-- Interior spaces remain readable: restaurant, family entertainment, bowling, billiards, arcade and computer club, plus supporting commercial spaces.
-- Engineering systems are revealed in sequence: ventilation, heating, air conditioning and automation.
-- A final assembled building view closes the sequence.
-- No free orbit controls. Camera movement is authored and controlled by the scroll sequence.
+## Source BIM models
+- Architecture: `DigitalHub_FM-ARC_v2.ifc`
+- Ventilation: `DigitalHub_FM-LFT_v2.ifc`
+- Heating: `DigitalHub_FM-HZG_v2.ifc`
+- Sanitary engineering: `DigitalHub_FM-SAN_v2.ifc`
 
-## Project structure
-- `src/main.js` — scene bootstrap and scroll-stage controller.
-- `src/style.css` — presentation layout and responsive styling.
-- `public/models/stages/` — optimized GLB stage assets (to be added after model conversion and visual QA).
-- `docs/MODEL_PIPELINE.md` — asset and quality requirements.
+The IFC files are loaded from the public RWTH-E3D/DigitalHub repository and parsed with `web-ifc`. This is actual BIM geometry, not a set of placeholder boxes or static reference pictures.
 
-## Current status
-This repository is the new project workspace. The viewer scaffold is being established first. Production model assets must be converted from the selected DigitalHub IFC source, checked visually, optimized, and then added here. The old website model must not be replaced until the new build has been verified.
+## Viewer
+- Three.js scene with a fixed curated camera (no free orbit controls).
+- Six scroll stages with engineering disciplines revealed progressively.
+- IFC architecture and engineering geometry are loaded as separate scene groups.
+- Responsive presentation shell and Russian stage copy.
 
-## Development
+## Run locally
 ```bash
 npm install
 npm run dev
 ```
+
+## Current limitations before production use
+- The source model is a DigitalHub reference building, not a surveyed OVIKA customer project.
+- Cooling and automation are not separate source files in the selected Version_2 package; they need their own verified BIM data or carefully authored supplemental geometry.
+- The source IFCs must be visually checked in the target browser and optimized for mobile before replacing the current site model.
+- The current GitHub Pages deployment workflow needs Pages enabled in repository settings.
+
+Do not remove the existing website model until the new BIM viewer has passed visual QA and has been embedded and checked on the actual site.
