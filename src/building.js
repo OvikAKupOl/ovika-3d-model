@@ -39,8 +39,8 @@ function desk(p,x,z){softBox(p,x,.82,z,.95,.09,.58,M.oak,.035);for(const dx of [
 function sphere(p,x,y,z,r,m){const o=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o;}
 function chair(p,x,z,wood=M.wood,upholstery=M.white){
  for(const dx of [-.22,.22])for(const dz of [-.22,.22])box(p,x+dx,.34,z+dz,.045,.66,.045,wood);
- box(p,x,.72,z,.56,.12,.55,upholstery);box(p,x,.99,z-.23,.56,.62,.09,wood);
- box(p,x,.99,z-.17,.46,.48,.055,upholstery);
+ softBox(p,x,.72,z,.56,.12,.55,upholstery,.045);softBox(p,x,.99,z-.23,.56,.62,.09,wood,.035);
+ softBox(p,x,.99,z-.17,.46,.48,.055,upholstery,.025);
 }
 function pendant(p,x,z){cyl(p,x,2.78,z,.025,.5,M.steel,10);sphere(p,x,2.48,z,.16,M.white);}
 function cabinet(p,x,z,w=1.2){softBox(p,x,.65,z,w,1.3,.48,M.wood,.035);box(p,x,.66,z+.25,w-.12,1.12,.025,M.oak);for(let i=0;i<3;i++)box(p,x-w*.28+i*w*.28,.68,z+.28,.025,1.08,.025,M.steel);}
