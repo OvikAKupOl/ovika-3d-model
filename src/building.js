@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 const mat=(color,roughness=.72,metalness=.04,transparent=false,opacity=1)=>new THREE.MeshStandardMaterial({color,roughness,metalness,transparent,opacity,side:THREE.DoubleSide});
-const M={slab:mat('#d7d9d3'),wall:mat('#eeeae1'),partition:mat('#e2e0d8'),glass:mat('#9dbec3',.18,.25,true,.32),steel:mat('#68777a',.32,.68),wood:mat('#a87950',.52),oak:mat('#c99e70',.58),tile:mat('#bfc4bd',.82),white:mat('#f3f0e8',.42),black:mat('#20292c',.3),orange:mat('#d88b51',.4),blue:mat('#438eaa',.32),green:mat('#648779',.7),red:mat('#a9584b',.62),duct:mat('#b9c9c8',.3,.55),duct2:mat('#819a9d',.32,.5),hot:mat('#d36a49',.32,.48),cold:mat('#4b9fc2',.3,.45),cable:mat('#d8ad55',.38,.42),water:mat('#58b4cb',.2,.25,true,.86)};
+const M={slab:mat('#d7d9d3'),wall:mat('#eeeae1'),partition:mat('#e2e0d8'),glass:mat('#9dbec3',.18,.25,true,.32),steel:mat('#68777a',.32,.68),wood:mat('#a87950',.52),oak:mat('#c99e70',.58),tile:mat('#bfc4bd',.82),white:mat('#f3f0e8',.42),black:mat('#20292c',.3),orange:mat('#d88b51',.4),blue:mat('#438eaa',.32),green:mat('#648779',.7),red:mat('#a9584b',.62),duct:mat('#b9c9c8',.3,.55),duct2:mat('#819a9d',.32,.5),hot:mat('#d36a49',.32,.48),cold:mat('#4b9fc2',.3,.45),cable:mat('#d8ad55',.38,.42),water:mat('#58b4cb',.2,.25,true,.86),carpet:mat('#8c8275',.96),rubber:mat('#343b3c',.88),ceramic:mat('#d8d8d0',.32),stainless:mat('#aeb9b8',.24,.82),leather:mat('#72584b',.48)};
 
 function surfaceTexture(base,kind='plaster'){
  const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,512,512);
@@ -81,9 +81,9 @@ export function createBuildingStages(scene){
  // Fine porcelain floor grid and subtle material zoning.
  for(let x=-9.5;x<=9.5;x+=1.25)box(architecture,x,.018,0,.012,.008,13.35,M.white,false);
  for(let z=-6.5;z<=6.5;z+=1.25)box(architecture,0,.018,z,19.35,.008,.012,M.white,false);
- rug(architecture,-6.2,.0,4.8,3.8,mat('#d6c9b4',.98));
- rug(architecture,-.5,.2,3.4,2.8,mat('#b9b3a5',.98));
- rug(architecture,5.3,1.0,3.2,2.6,mat('#c5c7bf',.98));
+ rug(architecture,-6.2,.0,4.8,3.8,mat('#b8a58d',.96));
+ rug(architecture,-.5,.2,3.4,2.8,mat('#858b85',.96));
+ rug(architecture,5.3,1.0,3.2,2.6,mat('#555e5d',.94));
  box(architecture,0,1.65,-6.85,19.7,3.3,.22,M.wall);box(architecture,-9.85,1.65,0,.22,3.3,13.8,M.wall);box(architecture,9.85,1.65,-1.5,.22,3.3,10.7,M.wall);
  // Interior room divisions with open doorways.
  for(const x of [-3.1,2.0,6.1])box(architecture,x,1.55,-3.3,.13,3.1,6.9,M.partition);
@@ -148,6 +148,42 @@ export function createBuildingStages(scene){
  for(const x of [-9,-3,2,6,9])box(architecture,x,.12,-6.68,.09,.22,.08,M.oak);
  for(const x of [-2.7,2.4,6.4]){box(architecture,x,1.05,0,.85,2.1,.08,M.oak);box(architecture,x,1.05,.05,.68,1.92,.025,M.white);cyl(architecture,x+.28,1.05,.1,.045,.08,M.steel,12);}
  cabinet(architecture,-3.9,3.0,1.3);cabinet(architecture,-2.3,3.0,1.3);
+ // Premium fit-out details: restaurant bar, seating, lighting and service equipment.
+ // Bar counter with stone worktop, fluted timber front and brass foot rail.
+ softBox(architecture,-3.85,.78,-1.15,3.15,.92,.72,M.wood,.055);
+ softBox(architecture,-3.85,1.27,-1.15,3.28,.12,.82,M.ceramic,.035);
+ for(let i=0;i<17;i++)box(architecture,-5.32+i*.18,.72,-.765,.035,.68,.018,M.oak,false);
+ beam(architecture,[-5.15,.28,-.48],[-2.55,.28,-.48],.025,M.steel,10);
+ for(const x of [-4.85,-4.05,-3.25]){cyl(architecture,x,.46,-.25,.18,.08,M.steel,20);cyl(architecture,x,.78,-.25,.045,.58,M.steel,16);softBox(architecture,x,.96,-.25,.42,.1,.42,M.leather,.045); }
+ // Table settings, glassware and small lamps.
+ for(const [x,z] of [[-7.8,-4.8],[-5.5,-4.8],[-7.8,-2.5],[-5.5,-2.5]]){
+  for(const dx of [-.22,.22]){cyl(architecture,x+dx,.925,z,.085,.012,M.white,20);cyl(architecture,x+dx,.99,z,.026,.12,M.ceramic,12);}
+  sphere(architecture,x,.98,z+.2,.045,M.orange);
+ }
+ // Restaurant wall finish panels and decorative linear lighting.
+ for(let i=0;i<8;i++){box(architecture,-9.68+i*.42,1.62,-2.25,.28,2.15,.045,i%2?M.wood:M.oak);box(architecture,-9.65+i*.42,1.62,-2.215,.018,1.95,.012,M.steel,false);}
+ // Soft-play safety mats and rounded climbing modules.
+ for(let i=0;i<5;i++){softBox(architecture,-8.25+i*.82,.42,4.65,.72,.72,.72,i%2?M.blue:M.orange,.16);sphere(architecture,-8.25+i*.82,.86,4.65,.2,M.white);}
+ // Bowling approach seating and ball return equipment.
+ for(let lane=0;lane<3;lane++){
+  const x=-1.9+lane*1.25;
+  softBox(architecture,x,.52,-1.72,.92,.62,.48,M.leather,.09);
+  box(architecture,x,.23,-2.08,.72,.16,.28,M.steel);
+  for(let b=0;b<3;b++)sphere(architecture,x-.22+b*.22,.38,-2.12,.095,[M.blue,M.orange,M.red][b]);
+ }
+ // Arcade control panels and illuminated marquees.
+ for(let i=0;i<3;i++){const x=7+i*.8;box(architecture,x,.78,.69,.36,.025,.25,M.steel);cyl(architecture,x-.1,.84,.68,.035,.08,M.red,12);cyl(architecture,x+.1,.84,.68,.035,.08,M.blue,12);box(architecture,x,1.82,.72,.38,.035,.018,M.white,false);}
+ // Fitness equipment: treadmill belts, handrails and weight-stack details.
+ for(let i=0;i<3;i++){const x=7+i*.8;box(architecture,x,.24,4.3,.52,.045,.9,M.rubber);beam(architecture,[x-.28,.65,4.0],[x-.28,1.05,4.0],.025,M.steel);beam(architecture,[x+.28,.65,4.0],[x+.28,1.05,4.0],.025,M.steel);beam(architecture,[x-.28,1.05,4.0],[x+.28,1.05,4.0],.025,M.steel);}
+ // Pool perimeter inlay, depth markers and warm timber relaxation deck.
+ for(let i=0;i<12;i++)box(architecture,3.35+i*.27,.285,6.52,.23,.025,.22,M.ceramic,false);
+ for(const x of [3.2,6.7]){softBox(architecture,x,.35,6.95,1.05,.12,.48,M.oak,.035);softBox(architecture,x,.54,6.95,1.05,.1,.46,M.white,.035);}
+ // Discreet ceiling-mounted downlights and linear coves over circulation paths.
+ const ceilingGlow=mat('#fff0d6',.22,.04,true,.82);
+ for(const [x,z] of [[-8,0],[-4,0],[0,0],[4,0],[8,0],[-2,5],[2,5]]){
+  cyl(architecture,x,3.08,z,.105,.035,M.steel,24);
+  cyl(architecture,x,3.055,z,.078,.018,ceilingGlow,24);
+ }
  // Ventilation trunks, branches, terminals and air handling unit.
  ductRun(ventilation,[[-8,2.75,-1],[-4,2.75,-1],[0,2.75,-1],[4,2.75,-1],[8,2.75,-1]],.62,.42,M.duct);
  for(const [x,z] of [[-7,-5.4],[-4,4.8],[0,-5.5],[3,4.8],[7,5.2]]){ductRun(ventilation,[[x,2.48,-1],[x,2.48,z]],.34,.26,M.duct2);box(ventilation,x,2.3,z,.72,.07,.48,M.white);}
