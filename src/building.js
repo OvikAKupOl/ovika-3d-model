@@ -124,8 +124,32 @@ export function createBuildingStages(scene){
  // Field sensors and actuator modules on each served zone.
  for(const [x,z] of [[-7,-3],[-1,-3],[4,-3],[7,3],[-6,4],[1,4]]){box(automation,x,2.72,z,.16,.12,.16,M.orange);beam(automation,[x,2.68,z],[x,2.3,z],.018,M.cable,8);}
 
- // Final glazing closes only the rear edge; open cutaway remains visible.
- box(facade,0,1.55,-6.78,19.4,2.9,.07,M.glass);for(const x of [-9,-6,-3,0,3,6,9])box(facade,x,1.55,-6.83,.055,2.9,.08,M.steel);box(facade,0,3.25,-6.75,19.6,.16,.22,M.white);
+ // Final architectural envelope: panoramic glazing, slim mullions, entrance portal and a light roof edge.
+ const facadeGlass=mat('#a8c8cc',.16,.22,true,.19);
+ const facadeSteel=mat('#52666a',.28,.72);
+ const facadeTrim=mat('#e7e8e1',.34,.28);
+ // Rear panoramic elevation.
+ box(facade,0,1.55,-6.78,19.4,2.9,.07,facadeGlass);
+ for(const x of [-9,-7,-5,-3,-1,1,3,5,7,9])box(facade,x,1.55,-6.83,.045,2.9,.075,facadeSteel);
+ // Front elevation remains transparent so the cutaway interior is still readable.
+ box(facade,0,1.55,6.78,19.4,2.9,.055,facadeGlass);
+ for(const x of [-9,-7,-5,-3,3,5,7,9])box(facade,x,1.55,6.82,.045,2.9,.07,facadeSteel);
+ // Main double-height entrance portal and paired glass doors.
+ box(facade,0,1.55,6.86,2.5,2.9,.07,facadeSteel);
+ box(facade,-.62,1.48,6.91,1.12,2.72,.035,facadeGlass);
+ box(facade,.62,1.48,6.91,1.12,2.72,.035,facadeGlass);
+ box(facade,0,3.02,6.91,2.55,.12,.22,facadeTrim);
+ // Slim glazed side returns complete the building envelope without hiding the rooms.
+ box(facade,-9.88,1.55,0,.055,2.9,13.45,facadeGlass);
+ box(facade,9.88,1.55,0,.055,2.9,13.45,facadeGlass);
+ for(const z of [-5,-3,0,3,5]){box(facade,-9.92,1.55,z,.07,2.9,.045,facadeSteel);box(facade,9.92,1.55,z,.07,2.9,.045,facadeSteel);}
+ // Continuous slim roof perimeter and entrance canopy; roof stays open for the engineering cutaway.
+ box(facade,0,3.28,-6.82,19.7,.14,.24,facadeTrim);
+ box(facade,0,3.28,6.82,19.7,.14,.24,facadeTrim);
+ box(facade,-9.86,3.28,0,.24,.14,13.7,facadeTrim);
+ box(facade,9.86,3.28,0,.24,.14,13.7,facadeTrim);
+ box(facade,0,3.12,7.35,4.2,.12,1.15,facadeSteel);
+ box(facade,0,3.2,7.35,3.8,.06,.92,facadeTrim);
  const groups=[architecture,ventilation,heating,cooling,automation,facade];
  function setStage(i){architecture.visible=true;ventilation.visible=i>=1;heating.visible=i>=2;cooling.visible=i>=3;automation.visible=i>=4;facade.visible=i>=5;}
  setStage(0);return {root,setStage,groups};
