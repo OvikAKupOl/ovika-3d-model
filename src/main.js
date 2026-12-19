@@ -37,7 +37,8 @@ scene.add(new THREE.HemisphereLight(0xffffff,0x89928d,2.4));
 const key=new THREE.DirectionalLight(0xfff0d9,3.2);
 key.position.set(16,28,18);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-18;key.shadow.camera.right=18;key.shadow.camera.top=18;key.shadow.camera.bottom=-18;key.shadow.camera.near=.5;key.shadow.camera.far=90;key.shadow.bias=-.00018;key.shadow.normalBias=.025;scene.add(key);
 const fill=new THREE.DirectionalLight(0xd5e9f2,1.3);
-fill.position.set(-18,14,-12);scene.add(fill);\n// Layered interior illumination gives the open cutaway readable room depth.\nfor(const [x,y,z,color,intensity,distance] of [[-7,2.7,-4.2,0xffd7a5,18,12],[-5,2.6,2.8,0xffd7a5,14,10],[0,2.7,1.8,0xffe4c2,17,12],[4.8,2.7,-3.8,0xd3eaff,13,10],[5,1.8,5.2,0x8edfff,16,9],[7.5,2.5,3.8,0xffe1bc,12,9]]){const light=new THREE.PointLight(color,intensity,distance,2);light.position.set(x,y,z);scene.add(light);}
+fill.position.set(-18,14,-12);scene.add(fill);
+// Layered interior illumination gives the open cutaway readable room depth.\nfor(const [x,y,z,color,intensity,distance] of [[-7,2.7,-4.2,0xffd7a5,18,12],[-5,2.6,2.8,0xffd7a5,14,10],[0,2.7,1.8,0xffe4c2,17,12],[4.8,2.7,-3.8,0xd3eaff,13,10],[5,1.8,5.2,0x8edfff,16,9],[7.5,2.5,3.8,0xffe1bc,12,9]]){const light=new THREE.PointLight(color,intensity,distance,2);light.position.set(x,y,z);scene.add(light);}
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),new THREE.MeshStandardMaterial({color:'#d9dedb',roughness:.98}));
 ground.rotation.x=-Math.PI/2;ground.position.y=-.42;ground.receiveShadow=true;scene.add(ground);
 
