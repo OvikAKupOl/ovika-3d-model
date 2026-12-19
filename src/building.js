@@ -45,6 +45,23 @@ function cabinet(p,x,z,w=1.2){box(p,x,.65,z,w,1.3,.48,M.wood);box(p,x,.66,z+.25,
 function rug(p,x,z,w,d,color=M.carpet){box(p,x,.045,z,w,.035,d,color,false);}
 function frame(p,x,y,z,w,h){box(p,x,y,z,.055,h,.06,M.wood);box(p,x,y,z+.04,w,.055,.05,M.wood);box(p,x,y+h/2,z+.045,w-.1,h-.1,.025,M.white,false);}
 function roundTable(p,x,z){cyl(p,x,.78,z,.48,.08,M.oak,32);cyl(p,x,.42,z,.055,.65,M.steel,16);for(let i=0;i<3;i++){const a=i*Math.PI*2/3;chair(p,x+Math.cos(a)*.78,z+Math.sin(a)*.78);}}
+function grille(p,x,y,z,w,h,depth=.055,m=M.steel){
+ box(p,x,y,z,w,h,depth,m);
+ const slats=Math.max(3,Math.floor(w/.11));
+ for(let i=1;i<slats;i++)box(p,x-w/2+i*w/slats,y,z+depth/2+.008,.018,h*.82,.018,M.white,false);
+}
+function radiator(p,x,y,z,w=1.05){
+ box(p,x,y,z,w,.72,.16,M.white);
+ for(let i=0;i<Math.floor(w/.12);i++)box(p,x-w/2+.07+i*.12,y,z+.09,.035,.56,.035,M.steel);
+ box(p,x,y-.39,z,.14,.08,.2,M.hot);
+}
+function fanUnit(p,x,y,z,scale=1){
+ const housing=box(p,x,y,z,.9*scale,.72*scale,.72*scale,M.steel);
+ box(p,x,y,z+.37*scale,.72*scale,.56*scale,.035,M.black);
+ cyl(p,x,y,z+.405*scale,.22*scale,.05*scale,M.duct,24);
+ for(let i=0;i<5;i++){const a=i*Math.PI*2/5;beam(p,[x,y,z+.44*scale],[x+Math.cos(a)*.17*scale,y+Math.sin(a)*.17*scale,z+.44*scale],.025*scale,M.white,8);}
+ return housing;
+}
 function ductRun(p,pts,w=.42,h=.32,m=M.duct){for(let i=0;i<pts.length-1;i++){const a=new THREE.Vector3(...pts[i]),b=new THREE.Vector3(...pts[i+1]),v=b.clone().sub(a);const o=new THREE.Mesh(new THREE.BoxGeometry(w,v.length(),h),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());o.castShadow=true;p.add(o);}}
 export function createBuildingStages(scene){
  const root=new THREE.Group();scene.add(root);
@@ -107,17 +124,80 @@ export function createBuildingStages(scene){
  ductRun(ventilation,[[-8,2.75,-1],[-4,2.75,-1],[0,2.75,-1],[4,2.75,-1],[8,2.75,-1]],.62,.42,M.duct);
  for(const [x,z] of [[-7,-5.4],[-4,4.8],[0,-5.5],[3,4.8],[7,5.2]]){ductRun(ventilation,[[x,2.48,-1],[x,2.48,z]],.34,.26,M.duct2);box(ventilation,x,2.3,z,.72,.07,.48,M.white);}
  box(ventilation,-8.6,1.35,-1,1.3,1.8,1.3,M.steel);
- // Access doors, inspection panels and flexible connections on the AHU.
- for(let i=0;i<3;i++)box(ventilation,-9.24+i*.42,1.35,-.32,.32,1.28,.035,M.duct2);
- box(ventilation,-8.6,2.3,-1,1.15,.12,1.1,M.duct);for(let i=0;i<5;i++)box(ventilation,-9.15+i*.25,1.35,-.3,.08,1.1,.035,M.duct);
- // Heating distribution loop and visible terminal units.
- beam(heating,[-8,.42,-5.8],[8,.42,-5.8],.075,M.hot);beam(heating,[-8,.42,5.8],[8,.42,5.8],.075,M.hot);
- for(const x of [-7,-4,-1,2,5,8]){beam(heating,[x,.42,-5.8],[x,.42,5.8],.052,M.hot);for(const z of [-4,0,4]){box(heating,x,.16,z,.42,.18,.18,M.white);box(heating,x,.42,z,.42,.08,.1,M.hot);}}
- // Manifold and zone balancing valves.
- box(heating,8.5,.8,-5.4,.65,.95,.45,M.steel);for(let i=0;i<5;i++){beam(heating,[8.25+i*.12,.3,-5.2],[8.25+i*.12,.8,-5.2],.025,M.hot,8);cyl(heating,8.25+i*.12,.86,-5.2,.08,.08,M.orange,12);}
- // Chilled-water pair and fan-coil terminals.
- beam(cooling,[-8,2.12,-2.4],[8,2.12,-2.4],.075,M.cold);beam(cooling,[-8,1.98,-2.4],[8,1.98,-2.4],.075,M.hot);
- for(const x of [-6,-2,2,6]){beam(cooling,[x,2.12,-2.4],[x,1.45,1.8],.045,M.cold);beam(cooling,[x+.18,1.98,-2.4],[x+.18,1.45,1.8],.045,M.hot);box(cooling,x,1.38,1.8,.68,.28,.58,M.duct2);}
+ // AHU: separated filter, heat-exchanger and fan sections with access doors and service details.
+ for(let i=0;i<3;i++){
+  const x=-9.24+i*.42;
+  box(ventilation,x,1.35,-.32,.32,1.28,.035,M.duct2);
+  box(ventilation,x,1.35,-.285,.22,1.08,.018,M.steel);
+  for(let k=0;k<6;k++)box(ventilation,x-.085+k*.034,1.35,-.265,.012,.88,.012,M.white,false);
+  cyl(ventilation,x+.12,1.35,-.24,.025,.025,M.orange,10);
+ }
+ box(ventilation,-8.6,2.3,-1,1.15,.12,1.1,M.duct);
+ for(let i=0;i<5;i++)box(ventilation,-9.15+i*.25,1.35,-.3,.08,1.1,.035,M.duct);
+ fanUnit(ventilation,-8.6,1.35,-1.68,1.05);
+ // Supply and extract plenums, flexible connectors and service-side access clearance.
+ ductRun(ventilation,[[-8.6,2.25,-1.7],[-8.6,2.75,-1.7],[-8,2.75,-1]],.42,.34,M.duct2);
+ ductRun(ventilation,[[-8.6,1.35,-.32],[-8.6,1.35,.2],[-7.8,1.35,.2]],.34,.28,M.duct);
+ for(const x of [-7,-4,0,3,7]){
+  // Ceiling supply diffusers with four-way blades.
+  grille(ventilation,x,2.24,x===-7?-5.4:x===-4?4.8:x===0?-5.5:x===3?4.8:5.2,.62,.42,.045,M.duct2);
+  for(let k=0;k<4;k++)box(ventilation,x,2.29,(x===-7?-5.4:x===-4?4.8:x===0?-5.5:x===3?4.8:5.2)-.18+k*.12,.42,.012,.018,M.white,false);
+ }
+ // Hangers and trapeze supports carry the main rectangular duct.
+ for(const x of [-6,0,6]){beam(ventilation,[x,3.05,-1],[x,2.98,-1],.025,M.steel,8);beam(ventilation,[x+.48,3.05,-1],[x+.48,2.98,-1],.025,M.steel,8);box(ventilation,x+.24,2.96,-1,.95,.045,.58,M.steel);}
+ // Heating distribution: paired flow/return mains, branches, isolation valves and room radiators.
+ beam(heating,[-8,.42,-5.8],[8,.42,-5.8],.075,M.hot);beam(heating,[-8,.29,-5.8],[8,.29,-5.8],.065,M.cold);
+ for(const x of [-7,-4,-1,2,5,8]){
+  beam(heating,[x,.42,-5.8],[x,.42,5.8],.052,M.hot);
+  beam(heating,[x+.14,.29,-5.8],[x+.14,.29,5.8],.045,M.cold);
+  for(const z of [-4,0,4]){
+   beam(heating,[x,.42,z],[x,.18,z],.035,M.hot,8);
+   beam(heating,[x+.14,.29,z],[x+.14,.18,z],.03,M.cold,8);
+   box(heating,x,.16,z,.42,.18,.18,M.white);box(heating,x,.42,z,.42,.08,.1,M.hot);
+  }
+ }
+ // Panel radiators placed along perimeter walls, with visible convector fins.
+ for(const [x,z] of [[-8.8,-3.9],[-8.8,2.9],[8.8,-3.8],[8.8,2.8],[-1.2,5.9],[4.8,5.9]]){
+  radiator(heating,x,.78,z,.95);
+  beam(heating,[x-.28,.38,z+.12],[x-.28,.22,z+.12],.025,M.hot,8);
+  beam(heating,[x+.28,.38,z+.12],[x+.28,.22,z+.12],.025,M.cold,8);
+ }
+ // Manifold cabinet, circulation pumps, gauges and zone balancing valves.
+ box(heating,8.5,.8,-5.4,.75,1.25,.55,M.steel);
+ box(heating,8.5,.8,-5.1,.58,.98,.035,M.duct2);
+ for(let i=0;i<5;i++){
+  const x=8.25+i*.12;
+  beam(heating,[x,.3,-5.2],[x,.8,-5.2],.025,M.hot,8);
+  cyl(heating,x,.86,-5.2,.08,.08,M.orange,12);
+  cyl(heating,x,.35,-5.2,.055,.12,M.cold,12);
+ }
+ for(let i=0;i<2;i++){cyl(heating,7.6+i*.42,.65,-5.4,.16,.28,M.red,20);box(heating,7.6+i*.42,.42,-5.4,.28,.12,.32,M.steel);}
+ for(let i=0;i<2;i++)cyl(heating,7.6+i*.42,1.08,-5.4,.055,.18,M.white,16);
+ // Chilled-water supply/return, insulated branch pairs and ceiling cassette terminals.
+ beam(cooling,[-8,2.12,-2.4],[8,2.12,-2.4],.075,M.cold);
+ beam(cooling,[-8,1.98,-2.4],[8,1.98,-2.4],.075,M.hot);
+ for(const x of [-6,-2,2,6]){
+  beam(cooling,[x,2.12,-2.4],[x,1.45,1.8],.045,M.cold);
+  beam(cooling,[x+.18,1.98,-2.4],[x+.18,1.45,1.8],.045,M.hot);
+  box(cooling,x,1.38,1.8,.78,.3,.68,M.duct2);
+  box(cooling,x,1.55,1.8,.66,.035,.56,M.white);
+  for(const dx of [-.25,.25])box(cooling,x+dx,1.58,1.8,.025,.018,.48,M.steel,false);
+  for(const dz of [-.18,.18])box(cooling,x,1.58,1.8+dz,.58,.018,.025,M.steel,false);
+ }
+ // External modular chiller/heat-pump bank, visible behind the cutaway envelope.
+ for(let i=0;i<2;i++){
+  const x=-3.8+i*2.1,z=-8.05;
+  box(cooling,x,.72,z,1.72,1.35,1.15,M.steel);
+  box(cooling,x,.76,z+.59,1.48,1.02,.035,M.black);
+  for(let fan=0;fan<2;fan++){
+   const fx=x-.42+fan*.84;
+   cyl(cooling,fx,.78,z+.64,.32,.045,M.duct,24);
+   for(let blade=0;blade<5;blade++){const a=blade*Math.PI*2/5;beam(cooling,[fx,.78,z+.68],[fx+Math.cos(a)*.26,.78+Math.sin(a)*.26,z+.68],.025,M.white,8);}
+  }
+  for(let k=0;k<8;k++)box(cooling,x-.62+k*.175,.18,z+.59,.045,.78,.035,M.duct2);
+  beam(cooling,[x-.48,.12,z+.59],[x-.48,.3,z+.59],.035,M.cold,8);
+  beam(cooling,[x+.48,.12,z+.59],[x+.48,.3,z+.59],.035,M.hot,8);
+ }
  // BMS automation cabling, sensors and controller cabinet.
  beam(automation,[-8,2,1],[8,2,1],.035,M.cable,8);for(const x of [-7,-3,1,5,8]){beam(automation,[x,2,1],[x,2,5.8],.025,M.cable,8);box(automation,x,2.45,1,.18,.18,.18,M.orange);}
  box(automation,8.9,1.2,-5.2,.65,1.45,.35,M.black);box(automation,8.9,1.3,-5,.42,.82,.04,M.blue,false);
