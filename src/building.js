@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 const mat=(color,roughness=.72,metalness=.04,transparent=false,opacity=1)=>new THREE.MeshStandardMaterial({color,roughness,metalness,transparent,opacity,side:THREE.DoubleSide});
 const M={slab:mat('#d7d9d3'),wall:mat('#eeeae1'),partition:mat('#e2e0d8'),glass:mat('#9dbec3',.18,.25,true,.32),steel:mat('#68777a',.32,.68),wood:mat('#a87950',.52),oak:mat('#c99e70',.58),tile:mat('#bfc4bd',.82),white:mat('#f3f0e8',.42),black:mat('#20292c',.3),orange:mat('#d88b51',.4),blue:mat('#438eaa',.32),green:mat('#648779',.7),red:mat('#a9584b',.62),duct:mat('#b9c9c8',.3,.55),duct2:mat('#819a9d',.32,.5),hot:mat('#d36a49',.32,.48),cold:mat('#4b9fc2',.3,.45),cable:mat('#d8ad55',.38,.42),water:mat('#58b4cb',.2,.25,true,.86)};
 
@@ -26,13 +27,14 @@ M.wood.map=surfaceTexture('#a87950','wood');M.wood.map.repeat.set(1,2);
 M.oak.map=surfaceTexture('#c99e70','wood');M.oak.map.repeat.set(1,2);
 M.steel.map=surfaceTexture('#68777a','metal');M.steel.map.repeat.set(1,3);
 function box(p,x,y,z,w,h,d,m,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;p.add(o);return o;}
+function softBox(p,x,y,z,w,h,d,m,r=.045,cast=true){const radius=Math.min(r,w*.22,h*.22,d*.22);const o=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,3,radius),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;p.add(o);return o;}
 function cyl(p,x,y,z,r,h,m,n=16){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,n),m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o;}
 function beam(p,a,b,r,m,n=10){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),v=B.clone().sub(A);const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,v.length(),n),m);o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());o.castShadow=true;p.add(o);return o;}
 function label(p,x,y,z,t){const c=document.createElement('canvas');c.width=512;c.height=112;const q=c.getContext('2d');q.fillStyle='rgba(25,39,39,.84)';q.fillRect(0,0,512,112);q.fillStyle='#fff';q.font='600 40px Arial';q.textAlign='center';q.fillText(t,256,72);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const o=new THREE.Mesh(new THREE.PlaneGeometry(2.9,.64),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide}));o.position.set(x,y,z);p.add(o);}
-function table(p,x,z){cyl(p,x,.86,z,.55,.09,M.oak,24);cyl(p,x,.47,z,.07,.72,M.steel);for(let i=0;i<4;i++){const a=i*Math.PI/2,xx=x+Math.cos(a)*.88,zz=z+Math.sin(a)*.88;box(p,xx,.58,zz,.48,.12,.48,M.wood);box(p,xx,.96,zz,.48,.58,.09,M.wood);}}
-function sofa(p,x,z,color=M.green){box(p,x,.5,z,1.8,.52,.78,color);box(p,x,.94,z-.3,1.8,.55,.16,color);for(const dx of [-.68,.68])box(p,x+dx,.9,z,.42,.48,.68,color);}
+function table(p,x,z){const top=softBox(p,x,.86,z,1.12,.1,1.12,M.oak,.045);cyl(p,x,.47,z,.07,.72,M.steel);for(let i=0;i<4;i++){const a=i*Math.PI/2,xx=x+Math.cos(a)*.88,zz=z+Math.sin(a)*.88;softBox(p,xx,.58,zz,.48,.12,.48,M.wood,.035);softBox(p,xx,.96,zz,.48,.58,.09,M.wood,.035);}}
+function sofa(p,x,z,color=M.green){softBox(p,x,.5,z,1.8,.52,.78,color,.13);softBox(p,x,.94,z-.3,1.8,.55,.16,color,.09);for(const dx of [-.68,.68])softBox(p,x+dx,.9,z,.42,.48,.68,color,.09);softBox(p,x,.79,z+.03,.92,.16,.68,M.white,.07);}
 function plant(p,x,z){cyl(p,x,.32,z,.28,.45,M.oak);for(let i=0;i<7;i++){const a=i*Math.PI*2/7;beam(p,[x,.52,z],[x+Math.cos(a)*.32,1.2+(i%3)*.12,z+Math.sin(a)*.32],.07,M.green,7);}}
-function desk(p,x,z){box(p,x,.82,z,.95,.09,.58,M.oak);for(const dx of [-.4,.4])box(p,x+dx,.42,z,.055,.78,.055,M.steel);box(p,x,1.18,z-.17,.48,.38,.06,M.black);box(p,x,1.18,z-.13,.4,.29,.012,M.blue,false);box(p,x,.44,z+.72,.52,.08,.52,M.black);cyl(p,x,.22,z+.72,.045,.4,M.steel);}
+function desk(p,x,z){softBox(p,x,.82,z,.95,.09,.58,M.oak,.035);for(const dx of [-.4,.4])box(p,x+dx,.42,z,.055,.78,.055,M.steel);box(p,x,1.18,z-.17,.48,.38,.06,M.black);box(p,x,1.18,z-.13,.4,.29,.012,M.blue,false);box(p,x,.44,z+.72,.52,.08,.52,M.black);cyl(p,x,.22,z+.72,.045,.4,M.steel);}
 
 function sphere(p,x,y,z,r,m){const o=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o;}
 function chair(p,x,z,wood=M.wood,upholstery=M.white){
@@ -41,7 +43,7 @@ function chair(p,x,z,wood=M.wood,upholstery=M.white){
  box(p,x,.99,z-.17,.46,.48,.055,upholstery);
 }
 function pendant(p,x,z){cyl(p,x,2.78,z,.025,.5,M.steel,10);sphere(p,x,2.48,z,.16,M.white);}
-function cabinet(p,x,z,w=1.2){box(p,x,.65,z,w,1.3,.48,M.wood);box(p,x,.66,z+.25,w-.12,1.12,.025,M.oak);for(let i=0;i<3;i++)box(p,x-w*.28+i*w*.28,.68,z+.28,.025,1.08,.025,M.steel);}
+function cabinet(p,x,z,w=1.2){softBox(p,x,.65,z,w,1.3,.48,M.wood,.035);box(p,x,.66,z+.25,w-.12,1.12,.025,M.oak);for(let i=0;i<3;i++)box(p,x-w*.28+i*w*.28,.68,z+.28,.025,1.08,.025,M.steel);}
 function rug(p,x,z,w,d,color=M.carpet){box(p,x,.045,z,w,.035,d,color,false);}
 function frame(p,x,y,z,w,h){box(p,x,y,z,.055,h,.06,M.wood);box(p,x,y,z+.04,w,.055,.05,M.wood);box(p,x,y+h/2,z+.045,w-.1,h-.1,.025,M.white,false);}
 function roundTable(p,x,z){cyl(p,x,.78,z,.48,.08,M.oak,32);cyl(p,x,.42,z,.055,.65,M.steel,16);for(let i=0;i<3;i++){const a=i*Math.PI*2/3;chair(p,x+Math.cos(a)*.78,z+Math.sin(a)*.78);}}
@@ -116,6 +118,17 @@ export function createBuildingStages(scene){
  sofa(architecture,-1.2,.95);sofa(architecture,-1.2,2.75,M.orange);plant(architecture,-2.65,2.8);
  for(const x of [-8,-5,-2,1,4,7])box(architecture,x,1.55,-6.69,.06,2.8,.08,M.steel);
  for(const x of [-8,-4,0,4,8]){box(architecture,x,3.12,0,.07,.12,12.8,M.steel);for(const z of [-5,0,5]){cyl(architecture,x,2.92,z,.12,.06,M.white,16);pendant(architecture,x,z);}}
+ // Warm architectural light: recessed linear coves and compact downlights.
+ const warmLight=mat('#f3d9ae',.28,.05,true,.72);
+ for(const z of [-5.7,-1.2,3.8]) {
+  softBox(architecture,0,3.02,z,8.8,.035,.055,warmLight,.016,false);
+  for(const x of [-7,-3,1,5,8]) {
+   cyl(architecture,x,3.0,z,.075,.025,M.white,20);
+   cyl(architecture,x,2.985,z,.045,.012,warmLight,20);
+  }
+ }
+ // Fine wall reveals and low-profile skirting make the open cutaway read as a finished interior.
+ for(const x of [-9.55,-6.2,-3.1,0,3.9,7.8,9.55]) box(architecture,x,.12,-6.55,.035,.16,.035,M.steel,false);
  // Interior details: skirting, doors, wall sconces and display shelving.
  for(const x of [-9,-3,2,6,9])box(architecture,x,.12,-6.68,.09,.22,.08,M.oak);
  for(const x of [-2.7,2.4,6.4]){box(architecture,x,1.05,0,.85,2.1,.08,M.oak);box(architecture,x,1.05,.05,.68,1.92,.025,M.white);cyl(architecture,x+.28,1.05,.1,.045,.08,M.steel,12);}
