@@ -47,6 +47,14 @@ function cabinet(p,x,z,w=1.2){softBox(p,x,.65,z,w,1.3,.48,M.wood,.035);box(p,x,.
 function rug(p,x,z,w,d,color=M.carpet){box(p,x,.045,z,w,.035,d,color,false);}
 function frame(p,x,y,z,w,h){box(p,x,y,z,.055,h,.06,M.wood);box(p,x,y,z+.04,w,.055,.05,M.wood);box(p,x,y+h/2,z+.045,w-.1,h-.1,.025,M.white,false);}
 function roundTable(p,x,z){cyl(p,x,.78,z,.48,.08,M.oak,32);cyl(p,x,.42,z,.055,.65,M.steel,16);for(let i=0;i<3;i++){const a=i*Math.PI*2/3;chair(p,x+Math.cos(a)*.78,z+Math.sin(a)*.78);}}
+function bowlingPin(p,x,y,z){
+ const profile=[[0,0],[.075,0],[.085,.08],[.07,.2],[.045,.29],[.036,.39],[.052,.48],[.085,.56],[.092,.64],[.075,.7],[0,.7]].map(([r,h])=>new THREE.Vector2(r,h));
+ const pin=new THREE.Mesh(new THREE.LatheGeometry(profile,20),M.white);pin.position.set(x,y,z);pin.castShadow=true;pin.receiveShadow=true;p.add(pin);
+ const stripe= new THREE.Mesh(new THREE.TorusGeometry(.064,.012,8,24),M.red);stripe.rotation.x=Math.PI/2;stripe.position.set(x,y+.51,z);p.add(stripe);
+}
+function billiardCue(p,x,z){
+ beam(p,[x,.99,z],[x+.95,1.02,z+.38],.018,M.oak,8);
+}
 function grille(p,x,y,z,w,h,depth=.055,m=M.steel){
  box(p,x,y,z,w,h,depth,m);
  const slats=Math.max(3,Math.floor(w/.11));
@@ -98,11 +106,12 @@ export function createBuildingStages(scene){
  for(let i=0;i<4;i++){box(architecture,-8.2+i*.55,.95,3.35,.48,.7,.48,i%2?M.blue:M.orange);sphere(architecture,-8.2+i*.55,1.35,3.35,.22,M.white);}
  cyl(architecture,-6.4,.65,4.05,.52,.9,M.orange,24);cyl(architecture,-6.4,.7,4.05,.4,.92,M.blue,24);
  // Bowling lanes and pins.
- for(let lane=0;lane<3;lane++){const x=-1.9+lane*1.25;box(architecture,x,.12,-4.3,1,.07,4.1,M.oak);box(architecture,x,.2,-6.25,.94,.08,.16,M.white);for(let k=0;k<6;k++)cyl(architecture,x-.3+(k%3)*.3,.38,-6+Math.floor(k/3)*.28,.055,.22,M.white,12);box(architecture,x,.48,-2.2,1,.48,.35,M.black);}
+ for(let lane=0;lane<3;lane++){const x=-1.9+lane*1.25;box(architecture,x,.12,-4.3,1,.07,4.1,M.oak);box(architecture,x,.2,-6.25,.94,.08,.16,M.white);for(let k=0;k<6;k++)bowlingPin(architecture,x-.3+(k%3)*.3,.27,-6+Math.floor(k/3)*.28);box(architecture,x,.48,-2.2,1,.48,.35,M.black);sphere(architecture,x,.38,-2.65,.14,M.blue);}
  // Billiards tables.
  for(const x of [3,5]){box(architecture,x,.85,-4.4,1.65,.14,2.7,M.green);for(const dx of [-.7,.7])for(const dz of [-1.2,1.2])cyl(architecture,x+dx,.43,-4.4+dz,.055,.8,M.wood);
  for(const dx of [-.65,.65])for(const dz of [-1.05,1.05])cyl(architecture,x+dx,.96,-4.4+dz,.07,.07,M.black,16);
  for(let k=0;k<5;k++)sphere(architecture,x-.45+k*.2,.99,-4.4,.075,[M.white,M.red,M.blue,M.orange,M.black][k]);
+ billiardCue(architecture,x-.5,-5.85);billiardCue(architecture,x+.15,-5.9);
 }
  // Computer club and arcade cabinets.
  for(let i=0;i<3;i++){desk(architecture,3+i*1.05,1.05);desk(architecture,3+i*1.05,2.55);chair(architecture,3+i*1.05,1.8,M.steel,M.black);chair(architecture,3+i*1.05,3.25,M.steel,M.black);}
@@ -112,6 +121,12 @@ export function createBuildingStages(scene){
  // Fitness equipment and indoor pool.
  for(let i=0;i<3;i++){const x=7+i*.8;box(architecture,x,.15,4.3,.65,.1,.42,M.black);beam(architecture,[x,.2,4.3],[x,1,4.3],.045,M.steel);cyl(architecture,x-.25,.98,4.3,.17,.1,M.steel);cyl(architecture,x+.25,.98,4.3,.17,.1,M.steel);}
  box(architecture,4.95,.16,5.45,3.4,.22,1.8,M.white);box(architecture,4.95,.29,5.45,3.05,.06,1.45,M.water,false);
+ // Pool water detailing: lane markers, drain grilles and perimeter tile joints.
+ for(let lane=0;lane<3;lane++){
+  box(architecture,4.0+lane*.92,.335,5.45,.018,.012,1.28,M.white,false);
+  for(const z of [4.9,5.98])cyl(architecture,4.0+lane*.92,.34,z,.035,.012,M.white,12);
+ }
+ for(let i=0;i<8;i++)box(architecture,3.35+i*.42,.29,6.39,.018,.018,.06,M.steel,false);
  // Pool coping, stainless ladder and sun loungers.
  for(const x of [3.3,6.6]){beam(architecture,[x,.4,4.8],[x,.95,4.8],.035,M.steel);beam(architecture,[x+.22,.4,4.8],[x+.22,.95,4.8],.035,M.steel);for(let j=0;j<3;j++)beam(architecture,[x,.5+j*.16,4.8],[x+.22,.5+j*.16,4.8],.025,M.steel);}
  for(const x of [3.1,6.8]){box(architecture,x,.28,6.35,.72,.12,.38,M.white);box(architecture,x,.48,6.35,.72,.12,.38,M.orange);}for(let i=0;i<4;i++)box(architecture,3.45+i*.18,.36,5.45,.12,.05,1.35,M.white);
