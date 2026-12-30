@@ -295,6 +295,40 @@ export function createBuildingStages(scene){
  box(facade,0,3.12,7.35,4.2,.12,1.15,facadeSteel);
  box(facade,0,3.2,7.35,3.8,.06,.92,facadeTrim);
  const groups=[architecture,ventilation,heating,cooling,automation,facade];
- function setStage(i){architecture.visible=true;ventilation.visible=i>=1;heating.visible=i>=2;cooling.visible=i>=3;automation.visible=i>=4;facade.visible=i>=5;}
- setStage(0);return {root,setStage,groups};
+ const reveal=groups.map((group,index)=>{
+  const meshes=[];
+  group.traverse(object=>{
+   if(!object.isMesh)return;
+   const source=Array.isArray(object.material)?object.material:[object.material];
+   const copies=source.map(material=>{
+    const copy=material.clone();
+    const baseOpacity=material.opacity;
+    const baseTransparent=material.transparent;
+    const baseDepthWrite=material.depthWrite;
+    copy.transparent=true;
+    copy.opacity=index===0?baseOpacity:0;
+    copy.depthWrite=index===0?baseDepthWrite:false;
+    meshes.push({material:copy,baseOpacity,baseTransparent,baseDepthWrite});
+    return copy;
+   });
+   object.material=Array.isArray(object.material)?copies:copies[0];
+  });
+  return {group,meshes,progress:index===0?1:0,target:index===0?1:0};
+ });
+ function setStage(i){
+  reveal.forEach((entry,index)=>{entry.target=index===0||index<=i?1:0;});
+ }
+ function update(delta){
+  const step=1-Math.exp(-Math.min(delta,.05)*7.5);
+  for(const entry of reveal){
+   entry.progress+=(entry.target-entry.progress)*step;
+   entry.group.visible=entry.progress>.004||entry.target>0;
+   for(const item of entry.meshes){
+    item.material.opacity=item.baseOpacity*entry.progress;
+    item.material.transparent=item.baseTransparent||entry.progress<.995;
+    item.material.depthWrite=entry.progress>.995?item.baseDepthWrite:false;
+   }
+  }
+ }
+ setStage(0);return {root,setStage,update,groups};
 }
