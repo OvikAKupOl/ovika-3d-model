@@ -74,7 +74,13 @@ function onScroll(){
  showStage(Math.floor(p*6));
 }
 window.addEventListener('scroll',onScroll,{passive:true});
-function animate(){requestAnimationFrame(animate);renderer.render(scene,camera);}
+const clock=new THREE.Clock();
+function animate(){
+ requestAnimationFrame(animate);
+ const delta=clock.getDelta();
+ if(building)building.update(delta);
+ renderer.render(scene,camera);
+}
 animate();
 
 try{
